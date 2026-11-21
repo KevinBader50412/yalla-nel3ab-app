@@ -1,0 +1,25 @@
+# Two containers: the Java app and MySQL 8, sharing one network so the app reaches MySQL at localhost:3306,
+# exactly like db.properties expects. The three SQL scripts load automatically the first time MySQL starts.
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/java:1-21-bookworm
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    network_mode: service:db
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      TZ: Asia/Beirut
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ../sql/02_constraints.sql:/docker-entrypoint-initdb.d/02_constraints.sql:ro
+      - ../sql/03_data.sql:/docker-entrypoint-initdb.d/03_data.sql:ro
+
+volumes:
+  mysql-data:

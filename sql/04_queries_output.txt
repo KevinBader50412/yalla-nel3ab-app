@@ -1,0 +1,250 @@
++----------------+--------+
+| name           | city   |
++----------------+--------+
+| Hadi Mansour   | Beirut |
+| Omar Itani     | Beirut |
+| Fadi Sleiman   | Beirut |
+| Marc Abi Nader | Beirut |
+| Jad Karam      | Beirut |
+| Hussein Zein   | Beirut |
+| Rayan Hammoud  | Beirut |
++----------------+--------+
++-------------+-----------------+----------------+
+| name        | surface         | price_per_hour |
++-------------+-----------------+----------------+
+| Beach Court | Sand            |          25.00 |
+| Clay Court  | Clay            |          30.00 |
+| Hard Court  | Hard court      |          30.00 |
+| Padel 1     | Synthetic grass |          35.00 |
+| Padel 2     | Synthetic grass |          35.00 |
++-------------+-----------------+----------------+
++---------+
+| city    |
++---------+
+| Beirut  |
+| Jbeil   |
+| Jounieh |
+| Kaslik  |
+| Zahle   |
++---------+
++---------+---------------------+--------+
+| game_id | start_time          | status |
++---------+---------------------+--------+
+|       7 | 2026-11-25 17:00:00 | open   |
+|       8 | 2026-11-26 19:00:00 | open   |
+|       9 | 2026-11-21 18:00:00 | open   |
+|      10 | 2026-11-21 19:00:00 | open   |
+|      14 | 2026-12-13 19:00:00 | open   |
++---------+---------------------+--------+
++---------+---------------+-------+
+| user_id | name          | city  |
++---------+---------------+-------+
+|       5 | Anthony Matar | Zahle |
+|       9 | Tarek Hajj    | Jbeil |
+|      14 | Samer Kanaan  | Zahle |
+|      16 | Nour Sfeir    | Zahle |
+|      17 | Lea Abboud    | Zahle |
+|      19 | Yara Najjar   | Jbeil |
++---------+---------------+-------+
++---------+---------------------+--------+------------+
+| game_id | start_time          | status | referee_id |
++---------+---------------------+--------+------------+
+|       5 | 2026-11-23 20:00:00 | full   |          1 |
+|       8 | 2026-11-26 19:00:00 | open   |          3 |
+|      12 | 2026-11-28 10:00:00 | full   |          4 |
+|      13 | 2026-12-12 18:00:00 | full   |          1 |
+|      14 | 2026-12-13 19:00:00 | open   |          1 |
++---------+---------------------+--------+------------+
++--------------------+--------+
+| name               | city   |
++--------------------+--------+
+| Kaslik Sports Club | Kaslik |
+| Byblos Courts      | Jbeil  |
++--------------------+--------+
++---------+-------------------+-----------------------+---------+-----------------+---------------------+
+| game_id | sport             | venue                 | city    | organizer       | start_time          |
++---------+-------------------+-----------------------+---------+-----------------+---------------------+
+|       9 | Football 5-a-side | Zahle Sports Hub      | Zahle   | Nour Sfeir      | 2026-11-21 18:00:00 |
+|      10 | Football 5-a-side | Zahle Sports Hub      | Zahle   | Anthony Matar   | 2026-11-21 19:00:00 |
+|       4 | Football 5-a-side | Kaslik Sports Club    | Kaslik  | Joe Rizk        | 2026-11-22 19:00:00 |
+|       5 | Football 5-a-side | Hamra Rooftop Arena   | Beirut  | Hadi Mansour    | 2026-11-23 20:00:00 |
+|       6 | Basketball        | Hamra Rooftop Arena   | Beirut  | Karl Tannous    | 2026-11-24 18:00:00 |
+|       7 | Padel             | Jounieh Racket Center | Jounieh | Yara Najjar     | 2026-11-25 17:00:00 |
+|       8 | Volleyball        | Kaslik Sports Club    | Kaslik  | Lea Abboud      | 2026-11-26 19:00:00 |
+|      12 | Tennis            | Jounieh Racket Center | Jounieh | Christelle Aoun | 2026-11-28 10:00:00 |
+|      13 | Football 5-a-side | Kaslik Sports Club    | Kaslik  | Ziad Fakhoury   | 2026-12-12 18:00:00 |
+|      14 | Football 5-a-side | Hamra Rooftop Arena   | Beirut  | Jad Karam       | 2026-12-13 19:00:00 |
++---------+-------------------+-----------------------+---------+-----------------+---------------------+
++------+-------------+----------------+-----------+
+| side | team        | player         | status    |
++------+-------------+----------------+-----------+
+| A    | Hamra Hawks | Fadi Sleiman   | confirmed |
+| A    | Hamra Hawks | Hadi Mansour   | confirmed |
+| A    | Hamra Hawks | Marc Abi Nader | confirmed |
+| A    | Hamra Hawks | Omar Itani     | confirmed |
+| A    | Hamra Hawks | Tarek Hajj     | confirmed |
+| B    | Cedars FC   | Elias Bou Saab | confirmed |
+| B    | Cedars FC   | Hussein Zein   | confirmed |
+| B    | Cedars FC   | Jad Karam      | confirmed |
+| B    | Cedars FC   | Rayan Hammoud  | confirmed |
+| B    | Cedars FC   | Samer Kanaan   | confirmed |
++------+-------------+----------------+-----------+
++-----------------+-------------------+--------------+
+| name            | sport             | level        |
++-----------------+-------------------+--------------+
+| Anthony Matar   | Football 5-a-side | Beginner     |
+| Charbel Daher   | Basketball        | Intermediate |
+| Charbel Daher   | Football 5-a-side | Advanced     |
+| Christelle Aoun | Football 5-a-side | Beginner     |
+| Christelle Aoun | Tennis            | Intermediate |
+| Elias Bou Saab  | Football 5-a-side | Intermediate |
+| Fadi Sleiman    | Football 5-a-side | Pro          |
+| Hadi Mansour    | Football 5-a-side | Advanced     |
+| Hussein Zein    | Football 5-a-side | Advanced     |
+| Jad Karam       | Football 5-a-side | Intermediate |
+| Joe Rizk        | Football 5-a-side | Intermediate |
+| Karl Tannous    | Basketball        | Advanced     |
+| Karl Tannous    | Padel             | Intermediate |
+| Karl Tannous    | Tennis            | Advanced     |
+| Lea Abboud      | Football 5-a-side | Beginner     |
+| Lea Abboud      | Volleyball        | Advanced     |
+| Marc Abi Nader  | Football 5-a-side | Intermediate |
+| Nour Sfeir      | Football 5-a-side | Beginner     |
+| Nour Sfeir      | Volleyball        | Intermediate |
+| Omar Itani      | Football 5-a-side | Advanced     |
+| Ralph Saade     | Football 5-a-side | Intermediate |
+| Rayan Hammoud   | Football 5-a-side | Intermediate |
+| Samer Kanaan    | Football 5-a-side | Beginner     |
+| Tarek Hajj      | Football 5-a-side | Advanced     |
+| Tarek Hajj      | Padel             | Advanced     |
+| Yara Najjar     | Basketball        | Intermediate |
+| Yara Najjar     | Padel             | Advanced     |
+| Yara Najjar     | Volleyball        | Intermediate |
+| Ziad Fakhoury   | Football 5-a-side | Intermediate |
+| Ziad Fakhoury   | Padel             | Beginner     |
++-----------------+-------------------+--------------+
++----------------+-----------------------+-----------------------+
+| referee        | venue                 | sports                |
++----------------+-----------------------+-----------------------+
+| Georges Saliba | Byblos Courts         | Padel,Tennis          |
+| Georges Saliba | Jounieh Racket Center | Padel,Tennis          |
+| Karim Haddad   | Hamra Rooftop Arena   | Football 5-a-side     |
+| Karim Haddad   | Kaslik Sports Club    | Football 5-a-side     |
+| Maya Azar      | Byblos Courts         | Basketball,Volleyball |
+| Nadine Khoury  | Byblos Courts         | Basketball,Volleyball |
+| Nadine Khoury  | Hamra Rooftop Arena   | Basketball,Volleyball |
+| Nadine Khoury  | Kaslik Sports Club    | Basketball,Volleyball |
+| Rami Nassar    | Kaslik Sports Club    | Football 5-a-side     |
+| Rami Nassar    | Zahle Sports Hub      | Football 5-a-side     |
++----------------+-----------------------+-----------------------+
++-----------------------+---------------+-------+
+| venue                 | field         | games |
++-----------------------+---------------+-------+
+| Hamra Rooftop Arena   | Rooftop Pitch |     3 |
+| Kaslik Sports Club    | Pitch 1       |     3 |
+| Zahle Sports Hub      | Main Pitch    |     2 |
+| Hamra Rooftop Arena   | Court A       |     1 |
+| Jounieh Racket Center | Padel 1       |     1 |
+| Jounieh Racket Center | Padel 2       |     1 |
+| Jounieh Racket Center | Clay Court    |     1 |
+| Kaslik Sports Club    | Indoor Court  |     1 |
+| Byblos Courts         | Beach Court   |     0 |
+| Byblos Courts         | Hard Court    |     0 |
+| Kaslik Sports Club    | Pitch 2       |     0 |
++-----------------------+---------------+-------+
++---------------+--------------+-------+-------------------+
+| player1       | player2      | city  | sport             |
++---------------+--------------+-------+-------------------+
+| Anthony Matar | Samer Kanaan | Zahle | Football 5-a-side |
+| Anthony Matar | Nour Sfeir   | Zahle | Football 5-a-side |
+| Anthony Matar | Lea Abboud   | Zahle | Football 5-a-side |
+| Samer Kanaan  | Nour Sfeir   | Zahle | Football 5-a-side |
+| Samer Kanaan  | Lea Abboud   | Zahle | Football 5-a-side |
+| Nour Sfeir    | Lea Abboud   | Zahle | Football 5-a-side |
+| Nour Sfeir    | Lea Abboud   | Zahle | Volleyball        |
++---------------+--------------+-------+-------------------+
++-------------------+--------------+
+| sport             | games_played |
++-------------------+--------------+
+| Football 5-a-side |            2 |
+| Padel             |            1 |
++-------------------+--------------+
++---------+-------------------+------------+
+| game_id | sport             | free_spots |
++---------+-------------------+------------+
+|      14 | Football 5-a-side |         10 |
+|      10 | Football 5-a-side |          8 |
+|       9 | Football 5-a-side |          6 |
+|       4 | Football 5-a-side |          5 |
+|       8 | Volleyball        |          5 |
+|       6 | Basketball        |          3 |
+|       7 | Padel             |          2 |
++---------+-------------------+------------+
++----------------+-------+
+| name           | games |
++----------------+-------+
+| Tarek Hajj     |     5 |
+| Elias Bou Saab |     4 |
+| Joe Rizk       |     4 |
+| Marc Abi Nader |     4 |
+| Ralph Saade    |     4 |
++----------------+-------+
++-----------------------+-------------+
+| venue                 | revenue_usd |
++-----------------------+-------------+
+| Hamra Rooftop Arena   |      305.00 |
+| Kaslik Sports Club    |      255.00 |
+| Jounieh Racket Center |      150.00 |
+| Zahle Sports Hub      |      110.00 |
++-----------------------+-------------+
++----------------+
+| name           |
++----------------+
+| Charbel Daher  |
+| Elias Bou Saab |
+| Fadi Sleiman   |
+| Hussein Zein   |
+| Marc Abi Nader |
+| Omar Itani     |
+| Ralph Saade    |
+| Rayan Hammoud  |
+| Samer Kanaan   |
++----------------+
++-----------------+
+| name            |
++-----------------+
+| Byblos Smash    |
+| Cedars FC       |
+| Hamra Hawks     |
+| Jounieh Ballers |
+| Kaslik Lions    |
++-----------------+
++--------------+
+| name         |
++--------------+
+| Karl Tannous |
++--------------+
++-------------------+-------------------+--------------+------------+-----------+------------------+-----------+
+| tournament        | sport             | level        | start_date | entry_fee | teams_registered | max_teams |
++-------------------+-------------------+--------------+------------+-----------+------------------+-----------+
+| Winter Futsal Cup | Football 5-a-side | Advanced     | 2026-12-12 |    150.00 |                3 |         8 |
+| Beirut 3x3 Hoops  | Basketball        | Intermediate | 2027-01-15 |     60.00 |                1 |        12 |
++-------------------+-------------------+--------------+------------+-----------+------------------+-----------+
++---------+------------------+---------------------+---------------------+------------------+
+| game_id | could_merge_with | start_time          | other_start         | players_together |
++---------+------------------+---------------------+---------------------+------------------+
+|       9 |               10 | 2026-11-21 18:00:00 | 2026-11-21 19:00:00 |                6 |
+|      10 |                9 | 2026-11-21 19:00:00 | 2026-11-21 18:00:00 |                6 |
++---------+------------------+---------------------+---------------------+------------------+
++---------+-----------+-----------+--------+
+| game_id | players_a | players_b | status |
++---------+-----------+-----------+--------+
+|       4 |         3 |         3 | open   |
++---------+-----------+-----------+--------+
++--------------+----------------+
+| name         | price_per_hour |
++--------------+----------------+
+| Indoor Court |          55.00 |
+| Pitch 1      |          66.00 |
+| Pitch 2      |          66.00 |
++--------------+----------------+

@@ -1,0 +1,232 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\lstset{basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+        keywordstyle=\bfseries, morekeywords={SELECT,FROM,WHERE,JOIN,LEFT,ON,AND,OR,GROUP,BY,HAVING,ORDER,
+        INSERT,INTO,VALUES,UPDATE,SET,DELETE,EXISTS,NOT,IN,AS,CREATE,TRIGGER,BEFORE,FOR,EACH,ROW,BEGIN,END,IF,THEN,
+        SIGNAL,SQLSTATE,CALL,COUNT,DISTINCT}, frame=single, rulecolor=\color{gray!50}, xleftmargin=2pt, xrightmargin=2pt,
+        aboveskip=4pt, belowskip=4pt}
+\newcommand{\pk}[1]{\underline{#1}}
+\newcommand{\fk}[1]{\#\textit{#1}}
+
+\begin{document}
+
+\title{Yalla Nel3ab: Design and Implementation of a Multisport Booking Database}
+
+\author{Elie~Jabbour~Hattab, [Teammate~names]%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem Department of Electrical and Computer Engineering, Lebanese American University, Beirut, Lebanon.\protect\\
+COE 418 Database Systems, Fall 2026. Instructor: Dr.\ Joe Tekli.}}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Organizing a five-a-side football match or a padel doubles game in Lebanon still runs on group chats: someone books a field, then tries to find enough players of a similar level, and games are often cancelled at the last minute. We present \emph{Yalla Nel3ab}, a relational database and web application that lets players book a field, fill a game with players matching a minimum level, play as a team or as individuals, merge two short-staffed games, and be notified of tournaments that target their level. We describe the information needs, the conceptual (Merise) and logical data models, and their implementation in MySQL~8 with 21 tables, 18 business rules enforced by triggers, stored procedures and views. A web application, served by a small Java server and used from any browser, gives non-expert users access to every function through a JSON interface and JDBC. We evaluate the system with 30 expert queries, 29 constraint-violation tests that are all rejected, and end-to-end scenarios through the graphical interface.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Relational databases, conceptual modeling, Merise, MySQL, triggers, JDBC, web application, sports booking.
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+% =====================================================================
+\section{Introduction}
+\IEEEPARstart{A}{mateur} sport is a large part of social life in Lebanon, from rooftop football pitches in Beirut to padel clubs in Jounieh. Yet the organization of a game is manual: the organizer calls the venue, then spends hours finding players, with no way to know whether newcomers match the group's level. When players drop out, the game is cancelled even if another group nearby is in the same situation.
+
+The objective of this project is to design, implement and test a relational database, together with a graphical application, that supports this whole process. Its main functions are:
+\begin{itemize}
+\item booking a field of a venue for a sport and a time slot, with an optional referee;
+\item filling a game: any user can join one of the two sides, or its waiting list, provided the side is open and the user meets the game's minimum level;
+\item teams that represent a side, enter tournaments, and keep a captain;
+\item merging two short-staffed games of the same sport into one;
+\item notifying each user of open tournaments of his sports that target his level.
+\end{itemize}
+The same database could serve a venue chain, a university sports office or a federation organizing amateur leagues.
+
+% =====================================================================
+\section{Background and Information Needs}
+\subsection{Problem analysis}
+Three difficulties drive the design. First, \emph{the number of players is not fixed}: a game may be organized by a full team, by a team missing three players, or by one person. A game therefore cannot simply belong to two teams. Second, \emph{level matters per sport}: someone can be advanced in football and a beginner in padel, so the level is a property of the pair (user, sport), not of the user. Third, \emph{many rules involve time}: a field, a referee or a player cannot be in two places at once, and these rules cannot be expressed by keys alone.
+
+\subsection{Information needs}
+The system must store: users (name, e-mail, phone, birth date, city) and their level in each sport; sports and an ordered scale of levels; venues, their fields (surface, hourly price) and the sports each field supports; referees with their certification, fee, the sports they are qualified for and the venues they work for; teams with their sport, level and members (one captain); games with their time slot, players per side, fill deadline, status and optional minimum level, referee and tournament; the two sides of each game, possibly represented by a team and possibly closed to the public; the players of each side with their status (confirmed or waiting); spectators; merge proposals between games; tournaments with their sport, dates, target levels, fields used, capacity, fee and registered teams with their payment status.
+
+The main queries are: upcoming games with free places at my level; the line-up of a game; my games and teams; the tournaments matching my level; and management statistics such as revenue per venue or referee workload.
+
+% =====================================================================
+\section{Proposal}
+\subsection{Conceptual data model}
+Fig.~\ref{fig:cdm} shows the conceptual model in Merise notation. It contains 11 entities and 25 associations. The key modeling decisions are:
+
+\textbf{GAME\_SIDE as a weak entity.} A game HAS exactly two sides $(2,2)$, each identified relatively to its game by a label A or B $(1,1)(R)$. A side is \emph{optionally} REPRESENTED\_BY a team $(0,1)$. Users join a side through PLAYS\_ON, whether or not they belong to its team. This single structure covers team-versus-team matches, a team completed by guests, and pure pickup games, and it also handles individual sports (tennis singles is one player per side).
+
+\textbf{SPORT\_PROFILE.} The level of a user is stored per sport: a user OWNS profiles, each FOR one sport and RATED\_AT one level, with a uniqueness constraint on (user, sport).
+
+\textbf{Reflexive MERGES\_WITH.} A game (proposer) proposes to merge with another game (receiver) with a proposed time slot and a status. Two roles on the same entity keep the history of proposals.
+
+\textbf{Removing connection traps.} An earlier version linked TOURNAMENT to VENUE, creating a chasm trap: one could not tell which fields a tournament uses. Tournaments now USE fields directly, games are PART\_OF a tournament, and referees WORK\_FOR venues.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{../yalla-nel3ab-cdm-preview.png}
+\caption{Conceptual data model (Merise). Blue boxes are entities with their identifier underlined; diamonds are associations with their attributes; $(min,max)$ cardinalities are written next to each entity; $(R)$ marks the relative identification of GAME\_SIDE.}
+\label{fig:cdm}
+\end{figure*}
+
+\subsection{Logical data model}
+The relational schema follows the standard Merise mapping~\cite{elmasri}: every entity becomes a table; every association with a $(1,1)$ side becomes a foreign key on that side; every $n$--$n$ association becomes a table keyed by the keys of the entities it links. Primary keys are underlined and foreign keys marked \#. Optional links ($0,1$) give nullable foreign keys.
+
+{\footnotesize\setlength{\parskip}{1pt}\raggedright
+USER(\pk{user\_id}, name, email, phone, birthdate, city)\\
+SPORT(\pk{sport\_id}, name)\quad LEVEL(\pk{level\_id}, label, rank)\\
+VENUE(\pk{venue\_id}, name, address, city)\\
+REFEREE(\pk{referee\_id}, name, phone, certification, fee\_per\_game)\\
+SPORT\_PROFILE(\pk{profile\_id}, created\_at, \fk{user\_id}, \fk{sport\_id}, \fk{level\_id})\\
+TEAM(\pk{team\_id}, name, created\_at, \fk{sport\_id}, \fk{level\_id})\\
+FIELD(\pk{field\_id}, name, surface, price\_per\_hour, \fk{venue\_id})\\
+TOURNAMENT(\pk{tournament\_id}, name, start\_date, end\_date, max\_teams, entry\_fee, status, \fk{sport\_id})\\
+GAME(\pk{game\_id}, start\_time, end\_time, players\_per\_side, fill\_deadline, status, cancel\_reason, \fk{field\_id}, \fk{sport\_id}, \fk{level\_id}, \fk{organizer\_id}, \fk{referee\_id}, \fk{tournament\_id})\\
+GAME\_SIDE(\pk{\fk{game\_id}}, \pk{label}, open\_to\_public, \fk{team\_id})\\
+MEMBER\_OF(\pk{\fk{user\_id}}, \pk{\fk{team\_id}}, role, joined\_at)\\
+SUPPORTS(\pk{\fk{field\_id}}, \pk{\fk{sport\_id}})\quad QUALIFIED\_FOR(\pk{\fk{referee\_id}}, \pk{\fk{sport\_id}})\\
+WORKS\_FOR(\pk{\fk{referee\_id}}, \pk{\fk{venue\_id}})\quad USES(\pk{\fk{tournament\_id}}, \pk{\fk{field\_id}})\\
+TARGETS(\pk{\fk{tournament\_id}}, \pk{\fk{level\_id}})\\
+REGISTERS\_IN(\pk{\fk{team\_id}}, \pk{\fk{tournament\_id}}, registered\_at, payment\_status)\\
+WATCHES(\pk{\fk{user\_id}}, \pk{\fk{game\_id}}, checked\_in\_at)\\
+MERGES\_WITH(\pk{\fk{proposer\_game\_id}}, \pk{\fk{receiver\_game\_id}}, proposed\_start, proposed\_end, status, created\_at)\\
+PLAYS\_ON(\pk{\fk{user\_id}}, \pk{\fk{game\_id}}, \pk{\fk{label}}, status, joined\_at)\par}
+
+\smallskip
+In GAME\_SIDE, \texttt{game\_id} is both part of the key and a foreign key, because a side is identified within its game. PLAYS\_ON references a side through the composite foreign key (\texttt{game\_id}, \texttt{label}). In MySQL the column \texttt{rank} is renamed \texttt{rank\_value}, as RANK is a reserved word since version~8.
+
+\subsection{Constraints}
+\emph{Structural and integrity constraints} are declared in the schema: primary keys, 35 foreign keys (with \texttt{ON DELETE CASCADE} for dependent rows such as memberships, and \texttt{SET NULL} for optional links such as a game's referee), \texttt{UNIQUE} constraints (e-mail, phone, one profile per user and sport), and 19 \texttt{CHECK} constraints (e.g.\ a game ends after it starts, a side label is A or B, a cancelled game has a reason).
+
+\emph{User-defined constraints} span several tables, so they are enforced by 17 triggers and 4 stored procedures~\cite{mysql} (Table~\ref{tab:rules}). Each violation raises \texttt{SQLSTATE 45000} with a message prefixed by its rule number, which the application shows to the user. For example, rule C9 is checked before a player takes a place:
+
+\begin{lstlisting}[language=SQL]
+IF (SELECT COUNT(*) FROM PLAYS_ON WHERE game_id = p_game
+      AND label = p_label AND status = 'confirmed'
+      AND user_id <> p_user) >= v_pps THEN
+  SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'C9: this side is already full';
+END IF;
+\end{lstlisting}
+
+\begin{table}[!t]
+\caption{Business Rules Enforced by Triggers}
+\label{tab:rules}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}l X@{}}
+\toprule
+Rule & Meaning \\
+\midrule
+C1 & A game's sport must be supported by its field \\
+C2 & Two games on the same field cannot overlap \\
+C3--C5 & A referee is qualified for the sport, works at the venue, and is not double-booked \\
+C6 & A tournament game has the tournament's sport and dates, on a field it uses \\
+C7 & Every game has exactly two sides, created automatically \\
+C8 & A team representing a side practises the game's sport \\
+C9 & A side never exceeds \texttt{players\_per\_side} \\
+C10 & A player is never on both sides of a game \\
+C11 & A player cannot play two overlapping games \\
+C12 & A player meets the game's minimum level in that sport \\
+C13 & Nobody joins a cancelled, merged or played game \\
+C14 & A team has at most one captain \\
+C15 & A registering team has the tournament's sport, one of its target levels, and finds a free place \\
+C16 & Only open games of the same sport can merge \\
+C17 & A player of a game cannot also be its spectator \\
+C18 & A team-only side accepts only that team's members \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two derived values are also maintained automatically: a game switches between \emph{open} and \emph{full} as players join and leave, and a tournament becomes \emph{full} when its last place is taken. The stored procedure \texttt{accept\_merge} runs inside one transaction: it checks capacity, moves every confirmed player of the proposer game to the side of the receiver with fewer players, moves the receiver to the proposed time slot, marks the proposer as \emph{merged}, and declines the other pending proposals involving either game. Two views support the application: \texttt{v\_game\_overview} joins seven tables to describe a game with its player counts, and \texttt{v\_tournament\_alerts} implements notifications by joining each user's sport profiles with the open tournaments that target that level.
+
+\subsection{Software application}
+The application is a web application in three tiers (Fig.~\ref{fig:home}). The \emph{browser tier} is a single page written in HTML, CSS and plain JavaScript, with no framework: each screen is a function that requests data and draws it, and the address bar keeps the current screen so the back button works. The \emph{server tier} is written in Java~21 with the HTTP server built into the JDK~\cite{jdkhttp}: about 70 routes such as \texttt{POST /api/games/\{id\}/join} receive form fields and return JSON. The \emph{data tier} is MySQL, reached through JDBC and MySQL Connector/J.
+
+Inside the server, a class \texttt{Database} manages the connection, prepared statements (so user input is never concatenated into SQL), transactions and stored-procedure calls, and translates SQL errors into readable messages; six repository classes (games, users, teams, tournaments, catalog, reports) contain all the SQL, and the routes contain none. A JavaFX desktop client~\cite{javafx} reuses the same repositories, which shows that the business rules hold whatever the client.
+
+Operations that touch several tables run as transactions: booking a game (game, sides and organizer as first player), leaving a game (the first player on the waiting list takes the free place), creating a team (team and captain), and saving a field, referee or tournament with its associations.
+
+Players can: see a home page with their next game, their record and their tournament alerts; search games by sport, city and date, keeping only those with free places or at their level; join a side or its waiting list, or watch; book a field with the price per player computed live; manage their games as organizer (play with fewer players, cancel with a reason, propose or accept a merge); create and join teams and pass on the captaincy; register a team in a tournament; and edit their profile and levels. A venue administrator manages venues, fields, referees and tournaments, views eight statistical reports, and has an SQL console for expert queries. The interface adapts to phones, where it uses a bottom tab bar and bottom sheets.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{../screenshots/fig-home.png}
+\caption{Home page of a player: the next game with the places taken on each side, the player's record, and the following games.}
+\label{fig:home}
+\end{figure}
+
+% =====================================================================
+\section{Experimental Evaluation}
+\subsection{Data set}
+The database was populated with fictional but realistic data: 20 users in six Lebanese cities, 5 venues, 11 fields, 5 sports, 4 levels, 5 referees, 6 teams, 3 tournaments, 14 games (played, open, full, cancelled and tournament games) and 66 player entries. Dates are expressed relative to the loading day (\texttt{CURDATE()}), so the data stays current for the demonstration. Loading the data is itself a test: every row passes through the triggers, and an inconsistency in our first data set (a referee assigned to a venue he does not work for) was caught by rule C4.
+
+\subsection{Expert queries through the RDBMS}
+Script \texttt{04\_queries.sql} contains 30 queries covering the types studied in the course: selection and projection (Q1--Q3), conjunctive and disjunctive conditions with \texttt{BETWEEN} and \texttt{LIKE} (Q4--Q7), joins of up to five tables, an outer join and a self-join (Q8--Q13), grouping with \texttt{HAVING} and aggregates (Q14--Q17), nested and correlated queries including a relational division (Q18--Q22), and insertions, updates and deletions run inside a transaction and rolled back (Q23--Q29). For instance, Q20 finds the users who play \emph{every} sport offered in Jounieh:
+
+\begin{lstlisting}[language=SQL]
+SELECT u.name FROM USER u WHERE NOT EXISTS (
+  SELECT su.sport_id FROM SUPPORTS su
+    JOIN FIELD f ON f.field_id = su.field_id
+    JOIN VENUE v ON v.venue_id = f.venue_id
+   WHERE v.city = 'Jounieh' AND su.sport_id NOT IN
+     (SELECT sport_id FROM SPORT_PROFILE
+       WHERE user_id = u.user_id));
+\end{lstlisting}
+All queries return the expected results on the sample data; their output is provided with the source code.
+
+\subsection{Constraint tests}
+Script \texttt{05\_constraint\_tests.sql} contains 29 statements that each break one constraint: 9 structural ones (duplicate key, unknown foreign key, deletion of a referenced sport, four \texttt{CHECK} violations, invalid e-mail) and 20 user-defined ones covering every rule of Table~\ref{tab:rules}. All 29 are rejected with the expected error and the database is left unchanged. The script ends by calling \texttt{accept\_merge}: the two Zahle games with 4 and 2 players become a single game of 3 versus 3, and the other game is marked \emph{merged}. The scripts were also run with \texttt{ONLY\_FULL\_GROUP\_BY}, the default mode of MySQL~8.
+
+\subsection{Non-expert users through the application}
+Every function was exercised through the interface in a browser, on desktop and phone screen sizes, and an end-to-end script drives a real browser through the main scenarios (sign-in, search, join, book, create a team, register in a tournament). Fig.~\ref{fig:find} shows the search screen. When a user tries an action that breaks a rule, the trigger's message is shown in plain language (Fig.~\ref{fig:error}), together with a hint on what to do next, so the business rules are enforced once, in the database, whatever the client. Typical scenarios tested: a beginner refused from an intermediate game (C12); a full tennis game where the next player joins the waiting list and is promoted automatically when a player leaves; a double booking of a pitch refused (C2); a merge proposal accepted by the receiving organizer (Fig.~\ref{fig:merge}); a beginner team refused from a tournament targeting intermediate and advanced teams (C15).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{../screenshots/fig-find.png}
+\caption{Finding a game: filters by sport, city and date; games that can still be joined are shown first, with the places left.}
+\label{fig:find}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.85\columnwidth]{../screenshots/fig-error.png}
+\caption{A trigger (rule C12) refuses a beginner from an intermediate game; the application shows its message and a next step.}
+\label{fig:error}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{../screenshots/fig-merge.png}
+\caption{A merge proposal received by the organizer of a Zahle game, ready to accept or decline.}
+\label{fig:merge}
+\end{figure}
+
+% =====================================================================
+\section{Conclusion}
+We designed and implemented Yalla Nel3ab, a multisport booking database, from the analysis of information needs to a working web application. The weak entity GAME\_SIDE proved to be the key to supporting any number of players, with or without a team, and putting the business rules in triggers keeps the data consistent whether it is changed from the application or directly in SQL.
+
+[Personal experience: to be written by the team.]
+
+The project can be extended in several directions: real authentication and roles for players, organizers and venue staff; online payment of field fees and tournament entry fees; tournament brackets and match results feeding a ranking that updates each player's level automatically; ratings of players after each game to detect no-shows; push notifications on a mobile client sharing the same database; and deployment of the web application on a public server with HTTPS.
+
+\begin{thebibliography}{1}
+\bibitem{elmasri} R.~Elmasri and S.~B.~Navathe, \emph{Fundamentals of Database Systems}, 7th~ed. Boston, MA, USA: Pearson, 2016.
+\bibitem{mysql} Oracle, ``MySQL 8.0 reference manual: triggers and stored programs,'' 2026. [Online]. Available: \url{https://dev.mysql.com/doc/refman/8.0/en/}
+\bibitem{javafx} OpenJFX, ``JavaFX 21 documentation,'' 2026. [Online]. Available: \url{https://openjfx.io}
+\bibitem{jdkhttp} Oracle, ``Package com.sun.net.httpserver, Java SE 21 \& JDK 21,'' 2026. [Online]. Available: \url{https://docs.oracle.com/en/java/javase/21/docs/api/jdk.httpserver/com/sun/net/httpserver/package-summary.html}
+\end{thebibliography}
+
+\end{document}

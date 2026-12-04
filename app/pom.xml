@@ -12,22 +12,9 @@
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <javafx.version>21.0.5</javafx.version>
   </properties>
 
   <dependencies>
-    <!-- JavaFX user interface -->
-    <dependency>
-      <groupId>org.openjfx</groupId>
-      <artifactId>javafx-controls</artifactId>
-      <version>${javafx.version}</version>
-    </dependency>
-    <!-- AtlantaFX: open-source modern theme for JavaFX (MIT licence) -->
-    <dependency>
-      <groupId>io.github.mkpaz</groupId>
-      <artifactId>atlantafx-base</artifactId>
-      <version>2.0.1</version>
-    </dependency>
     <!-- MySQL JDBC driver -->
     <dependency>
       <groupId>com.mysql</groupId>
@@ -38,16 +25,7 @@
 
   <build>
     <plugins>
-      <!-- mvn javafx:run starts the application -->
-      <plugin>
-        <groupId>org.openjfx</groupId>
-        <artifactId>javafx-maven-plugin</artifactId>
-        <version>0.0.8</version>
-        <configuration>
-          <mainClass>lb.lau.yallanel3ab.App</mainClass>
-        </configuration>
-      </plugin>
-      <!-- Web version: mvn compile exec:java  then open http://localhost:8080 -->
+      <!-- mvn compile exec:java  then open http://localhost:8080 -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>

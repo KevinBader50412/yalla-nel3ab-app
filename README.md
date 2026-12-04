@@ -4,7 +4,6 @@ COE 418 Database Systems project, Fall 2026. Yalla Nel3ab is a multisport bookin
 
 - **Database:** MySQL 8, with 21 tables, 18 user-defined rules enforced by triggers, 4 stored procedures and 2 views
 - **Web app (main deliverable):** a Java 21 web server (built-in `HttpServer`, no framework) with a JSON API, and a browser front end in HTML, CSS and JavaScript at http://localhost:8080. It works on desktop and phone, in light and dark mode.
-- **Desktop app (same database and queries):** Java 21 + JavaFX 21, styled with AtlantaFX (an open-source theme, MIT licence), connected to MySQL through JDBC (MySQL Connector/J)
 
 ## Folders
 
@@ -18,7 +17,7 @@ sql/
   04_queries_output.txt    what those queries return on the sample data
   05_constraint_tests.sql  29 statements that must FAIL (one per rule), plus the merge procedure
 app/                       Maven project: the web app (web/ package + resources/web/)
-                           and the JavaFX desktop app, sharing the same db/ repositories
+                           and the db/ repositories that hold all the SQL
 docs/
   yalla-nel3ab-cdm.drawio  conceptual data model (Merise), with a PNG preview
   yalla-nel3ab-ldm.drawio  logical data model
@@ -92,18 +91,6 @@ mysql -u root -p --force < sql/05_constraint_tests.sql   # every error shown is 
 
 To try it on your phone, the server listens on this computer only (127.0.0.1). Open the browser's device mode (Chrome: ⌥⌘I, then the phone icon) to see the phone layout.
 
-## 3b. Run the desktop app (optional)
-
-1. Edit `app/src/main/resources/db.properties` and set `db.password` to your MySQL root password.
-2. From the `app` folder:
-
-```bash
-cd app
-mvn javafx:run
-```
-
-The first run downloads JavaFX, AtlantaFX and the MySQL driver.
-
 ## 4. Demo accounts and what to show
 
 All people are fictional. Sign in by picking a name; there are no passwords, because authentication is out of scope.
@@ -145,6 +132,4 @@ Game status (open/full) and tournament status (open/full) are updated automatica
 
 ## Credits
 
-- JavaFX: openjfx.io
-- AtlantaFX theme by mkpaz: github.com/mkpaz/atlantafx (MIT licence)
 - MySQL Connector/J: dev.mysql.com

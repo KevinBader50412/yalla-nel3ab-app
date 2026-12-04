@@ -20,9 +20,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The web version of Yalla Nel3ab. A small HTTP server (built into Java, no framework)
- * serves the browser pages from /web and a JSON API on /api that calls the same
- * repositories as the desktop app, so every SQL query and every trigger rule is shared.
+ * The Yalla Nel3ab web server. A small HTTP server (built into Java, no framework)
+ * serves the browser pages from /web and a JSON API on /api that calls the db/
+ * repositories, where every SQL query lives; the triggers enforce the business rules.
  *
  * Start it, then open http://localhost:8080 in a browser.
  */

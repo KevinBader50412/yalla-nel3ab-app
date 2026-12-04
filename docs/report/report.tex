@@ -155,7 +155,7 @@ Two derived values are also maintained automatically: a game switches between \e
 \subsection{Software application}
 The application is a web application in three tiers (Fig.~\ref{fig:home}). The \emph{browser tier} is a single page written in HTML, CSS and plain JavaScript, with no framework: each screen is a function that requests data and draws it, and the address bar keeps the current screen so the back button works. The \emph{server tier} is written in Java~21 with the HTTP server built into the JDK~\cite{jdkhttp}: about 70 routes such as \texttt{POST /api/games/\{id\}/join} receive form fields and return JSON. The \emph{data tier} is MySQL, reached through JDBC and MySQL Connector/J.
 
-Inside the server, a class \texttt{Database} manages the connection, prepared statements (so user input is never concatenated into SQL), transactions and stored-procedure calls, and translates SQL errors into readable messages; six repository classes (games, users, teams, tournaments, catalog, reports) contain all the SQL, and the routes contain none. A JavaFX desktop client~\cite{javafx} reuses the same repositories, which shows that the business rules hold whatever the client.
+Inside the server, a class \texttt{Database} manages the connection, prepared statements (so user input is never concatenated into SQL), transactions and stored-procedure calls, and translates SQL errors into readable messages; six repository classes (games, users, teams, tournaments, catalog, reports) contain all the SQL, and the routes contain none.
 
 Operations that touch several tables run as transactions: booking a game (game, sides and organizer as first player), leaving a game (the first player on the waiting list takes the free place), creating a team (team and captain), and saving a field, referee or tournament with its associations.
 
@@ -225,7 +225,6 @@ The project can be extended in several directions: real authentication and roles
 \begin{thebibliography}{1}
 \bibitem{elmasri} R.~Elmasri and S.~B.~Navathe, \emph{Fundamentals of Database Systems}, 7th~ed. Boston, MA, USA: Pearson, 2016.
 \bibitem{mysql} Oracle, ``MySQL 8.0 reference manual: triggers and stored programs,'' 2026. [Online]. Available: \url{https://dev.mysql.com/doc/refman/8.0/en/}
-\bibitem{javafx} OpenJFX, ``JavaFX 21 documentation,'' 2026. [Online]. Available: \url{https://openjfx.io}
 \bibitem{jdkhttp} Oracle, ``Package com.sun.net.httpserver, Java SE 21 \& JDK 21,'' 2026. [Online]. Available: \url{https://docs.oracle.com/en/java/javase/21/docs/api/jdk.httpserver/com/sun/net/httpserver/package-summary.html}
 \end{thebibliography}
 

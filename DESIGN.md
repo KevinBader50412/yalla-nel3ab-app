@@ -1,6 +1,6 @@
 # Yalla Nel3ab: design system
 
-The look grew out of the desktop app and the project deck: a dark "night pitch" navy, a field green, and warm off-white paper. It should feel sporty, confident and local, like a Beirut rooftop pitch at 9 p.m.: not a corporate SaaS page and not a neon gaming site.
+The look grew out of the project deck: a dark "night pitch" navy, a field green, and warm off-white paper. It should feel sporty, confident and local, like a Beirut rooftop pitch at 9 p.m.: not a corporate SaaS page and not a neon gaming site.
 
 This direction was chosen from the app's existing brand. It was not compared with real websites, because the UXKIN library is not connected.
 

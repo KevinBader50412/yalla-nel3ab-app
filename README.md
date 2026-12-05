@@ -1,9 +1,34 @@
 # Yalla Nel3ab
 
-COE 418 Database Systems project, Fall 2026. Yalla Nel3ab is a multisport booking app. Players book a field, fill their game with others at their level, team up, merge short-staffed games, and get told about tournaments that match their level.
+A multisport booking web app for Lebanon, backed by a MySQL database that enforces every business rule itself. Players book a field, fill a game with others at their level, join as individuals or as a team, merge two short-staffed games, and get alerts for tournaments that target their level. Venue admins manage venues, fields, referees and tournaments, run reports, and query the database from a built-in SQL console.
 
-- **Database:** MySQL 8, with 21 tables, 18 user-defined rules enforced by triggers, 4 stored procedures and 2 views
-- **Web app (main deliverable):** a Java 21 web server (built-in `HttpServer`, no framework) with a JSON API, and a browser front end in HTML, CSS and JavaScript at http://localhost:8080. It works on desktop and phone, in light and dark mode.
+Team project for COE 418 Database Systems (Fall 2026), Lebanese American University. Original team repository: [elie-jabbour/Yalla-nel3ab](https://github.com/elie-jabbour/Yalla-nel3ab).
+
+## Highlights
+
+- **MySQL 8 database:** 21 tables designed from a conceptual (Merise) and logical data model, with primary and foreign keys and CHECK constraints.
+- **18 business rules enforced in the database** by triggers and stored procedures, for example no double booking of a field, no player above a side's capacity, and a minimum level per game. Because the rules live in MySQL, they hold for any client.
+- **Stored procedures and views:** a transactional `accept_merge` procedure that moves the players of one game into another, and views for game overviews and level-based tournament alerts.
+- **Java 21 backend with no framework:** the JDK's built-in `HttpServer`, a JSON API of about 70 routes, and repositories that talk to MySQL through JDBC with prepared statements only.
+- **Browser front end** in plain HTML, CSS and JavaScript that works on desktop and phone, in light and dark mode.
+- **Tested:** 30 expert queries (`sql/04_queries.sql`) and 29 statements that must be rejected, one per rule (`sql/05_constraint_tests.sql`).
+
+## Tech stack
+
+MySQL 8 · SQL (triggers, stored procedures, views, transactions) · Java 21 · JDBC (MySQL Connector/J) · Maven · HTML, CSS, JavaScript
+
+## How it works
+
+```
+Browser (app.js)  --HTTP + form data-->  Java server (WebServer.java)
+                                           |  matches the URL to a route
+                                           v
+                                         Repositories (db/*Repo.java)
+                                           |  prepared SQL through JDBC
+                                           v
+                                         MySQL: tables + triggers check every rule
+Browser  <--JSON--  Java server  <--rows, or an error naming the broken rule--
+```
 
 ## Folders
 
@@ -16,29 +41,16 @@ sql/
                            grouping, nested queries, insert/update/delete
   04_queries_output.txt    what those queries return on the sample data
   05_constraint_tests.sql  29 statements that must FAIL (one per rule), plus the merge procedure
-app/                       Maven project: the web app (web/ package + resources/web/)
-                           and the db/ repositories that hold all the SQL
+  06_worst_case_data.sql   stress data: very long names, non-Latin text, empty games
+app/                       Maven project: the web server and API (web/), the browser
+                           front end (resources/web/) and the db/ repositories that hold all the SQL
 docs/
   yalla-nel3ab-cdm.drawio  conceptual data model (Merise), with a PNG preview
   yalla-nel3ab-ldm.drawio  logical data model
-  report/report.pdf        the 5-page IEEE Computer Society report (LaTeX source next to it)
-  presentation/            CDM/LDM presentation, 9 slides (PowerPoint and PDF)
-  demo-script.md           the 20-minute demo, step by step
+  report/report.pdf        5-page IEEE Computer Society report (LaTeX source next to it)
+  presentation/            data-model presentation (PowerPoint and PDF)
   screenshots/             figures used in the report
-website/                   optional landing page (not required by the brief)
 ```
-
-## Deliverables
-
-| Brief asks for | Where |
-| --- | --- |
-| ER diagram (CDM) and relational schema (LDM) | `docs/*.drawio`, slides 4 to 7 of the presentation |
-| RDBMS implementation with data respecting every constraint | `sql/01` to `sql/03` |
-| Test queries | `sql/04_queries.sql` (30 queries), `sql/05_constraint_tests.sql` (29 refusals) |
-| Graphical application for non-expert users | the web app in `app/` |
-| 3-5 page IEEE report | `docs/report/report.pdf` |
-| 5-7 minute CDM/LDM presentation | `docs/presentation/` |
-| 20-minute demo | `docs/demo-script.md` |
 
 ## Run it in the browser with GitHub Codespaces (nothing to install)
 
